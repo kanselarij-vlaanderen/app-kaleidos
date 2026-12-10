@@ -558,6 +558,34 @@ services:
     restart: always
     labels:
       - "logging=true"
+  virus-scanner:
+    image: kanselarij/virus-scanner-service:0.2.0
+    environment:
+      VIRUS_SCANNER_FILE_TYPES: "http://www.semanticdesktop.org/ontologies/2007/03/22/nfo#FileDataObject,http://mu.semte.ch/vocabularies/ext/submissions/VoorlopigBestand"
+      VIRUS_SCANNER_SCAN_UNSCANNED_GRAPHS: "http://mu.semte.ch/graphs/organizations/kanselarij,http://mu.semte.ch/graphs/system/submissions"
+      VIRUS_SCANNER_MAX_FILE_SIZE: "200M"
+      VIRUS_SCANNER_MAX_SCAN_SIZE: "400M"
+    volumes:
+      - ./data/files:/share:ro
+      - virus-scanner-signatures:/var/lib/clamav
+    logging: *default-logging
+    restart: always
+    labels:
+      - "logging=true"
+  file-quarantine:
+    image: kanselarij/file-quarantine-service:0.1.0
+    environment:
+      # graph=scope pairs: the scope the file-quarantine service uses per graph
+      QUARANTINE_SCOPES: >-
+        http://mu.semte.ch/graphs/organizations/kanselarij=http://services.semantic.works/file-quarantine-service/kanselarij,
+        http://mu.semte.ch/graphs/system/submissions=http://services.semantic.works/file-quarantine-service/submissions
+    volumes:
+      - ./data/files:/share
+      - ./config/file-quarantine/placeholders:/placeholders
+    logging: *default-logging
+    restart: always
+    labels:
+      - "logging=true"
   data-monitoring:
     image: kanselarij/data-monitoring-service:feature-node26
     environment:
@@ -576,3 +604,6 @@ services:
       - ./data/metrics:/external-metrics
 
 # if a new service is added, update the docker-compose.mirror.yml
+
+volumes:
+  virus-scanner-signatures:

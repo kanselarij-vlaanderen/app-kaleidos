@@ -53,6 +53,11 @@ defmodule Dispatcher do
     Proxy.forward conn, [], "http://file/files/" <> id <> "/download"
   end
 
+  # The original of a quarantined file. Admins only
+  get "/quarantined-files/:id/download", %{ layer: :api } do
+    Proxy.forward conn, [], "http://file-quarantine/quarantined-files/" <> id <> "/download"
+  end
+
   post "/files/*path", %{ layer: :api } do
     Proxy.forward conn, path, "http://file/files/"
   end
@@ -631,6 +636,10 @@ defmodule Dispatcher do
 
   match "/files/*path", @json_service do
     Proxy.forward conn, path, "http://cache/files/"
+  end
+
+  get "/malware-analyses/*path", @json_service do
+    Proxy.forward conn, path, "http://cache/malware-analyses/"
   end
 
   match "/draft-files/*path", @json_service do

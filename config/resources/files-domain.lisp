@@ -16,3 +16,18 @@
   :resource-base (s-url "http://themis.vlaanderen.be/id/bestand/")
   :features `(no-pagination-defaults include-uri)
   :on-path "files")
+
+;; Result of a virus scan of a file or draft file
+(define-resource malware-analysis ()
+  :class (s-prefix "stix:MalwareAnalysis")
+  :properties `((:analysis-started :datetime ,(s-prefix "stix:analysis_started"))
+                (:analysis-ended   :datetime ,(s-prefix "stix:analysis_ended"))
+                (:result           :string   ,(s-prefix "stix:result"))
+                (:result-name      :string   ,(s-prefix "stix:result_name")))
+  :has-one `((file              :via        ,(s-prefix "stix:sample_ref")
+                                :as "sample-ref")
+             (draft-file        :via        ,(s-prefix "stix:sample_ref")
+                                :as "draft-sample-ref"))
+  :resource-base (s-url "http://data.gift/virus-scanner/analysis/id/")
+  :features `(include-uri)
+  :on-path "malware-analyses")
