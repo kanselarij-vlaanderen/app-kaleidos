@@ -179,6 +179,12 @@ services:
     restart: "no"
   draft-file-mover:
     restart: "no"
+  virus-scanner:
+    restart: "no"
+  file-quarantine:
+    restart: "no"
+    environment:
+      LOG_INCOMING_DELTA: "true"
   data-monitoring:
     entrypoint: "echo 'service disabled'"
     restart: "no"

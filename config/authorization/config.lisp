@@ -563,6 +563,31 @@
        :to delta-files
        :for-allowed-group "sync-consumer")
 
+;; FILE QUARANTINE SERVICE
+;;
+;; The file-quarantine service uses scoped queries
+;; files enter the application through (QUARANTINE_SCOPES in
+;; docker-compose.yml): kanselarij for files, submissions for draft files.
+;; A scope can read its graph, to find the files with a malicious
+;; malware-analysis, and write one thing in it: the mark that a file was
+;; quarantined. Yggdrasil copies the mark to the other graphs with the file.
+
+(define-graph kanselarij-for-quarantine ("http://mu.semte.ch/graphs/organizations/kanselarij")
+  ("nfo:FileDataObject" -> "ext:quarantinedAt"))
+
+(with-scope "http://services.semantic.works/file-quarantine-service/kanselarij"
+  (grant (read write)
+         :to kanselarij-for-quarantine
+         :for "public"))
+
+(define-graph submissions-for-quarantine ("http://mu.semte.ch/graphs/system/submissions")
+  ("subm:VoorlopigBestand" -> "ext:quarantinedAt"))
+
+(with-scope "http://services.semantic.works/file-quarantine-service/submissions"
+  (grant (read write)
+         :to submissions-for-quarantine
+         :for "public"))
+
 ;; Cleanup
 
 ;; (define-graph everything ("http://mu.semte.ch/application")

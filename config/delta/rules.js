@@ -405,5 +405,46 @@ export default [
       gracePeriod: 5000,
       ignoreFromSelf: true
     }
+  },
+  ...['http://mu.semte.ch/graphs/organizations/kanselarij',
+    'http://mu.semte.ch/graphs/system/submissions',
+  ].map((graph) => {
+    return {
+      match: {
+        graph: { value: graph },
+        predicate: {
+          type: 'uri',
+          value: 'http://www.semanticdesktop.org/ontologies/2007/01/19/nie#dataSource'
+        }
+      },
+      callback: {
+        url: 'http://virus-scanner/delta',
+        method: 'POST'
+      },
+      options: {
+        resourceFormat: 'v0.0.1',
+        gracePeriod: 250,
+        ignoreFromSelf: true
+      }
+    };
+  }),
+  {
+    match: {
+      predicate: {
+        type: 'uri',
+        value: 'http://docs.oasis-open.org/cti/ns/stix#result'
+      },
+      object: {
+        value: 'malicious'
+      }
+    },
+    callback: {
+      url: 'http://file-quarantine/delta',
+      method: 'POST'
+    },
+    options: {
+      resourceFormat: 'v0.0.1',
+      gracePeriod: 250
+    }
   }
 ];

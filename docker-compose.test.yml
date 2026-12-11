@@ -78,3 +78,9 @@ services:
   draft-file-mover:
     volumes:
       - ./testdata/files:/share
+  virus-scanner:
+    volumes:
+      - ./testdata/files:/share:ro
+  file-quarantine:
+    volumes:
+      - ./testdata/files:/share

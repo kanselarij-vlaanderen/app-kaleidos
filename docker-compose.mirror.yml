@@ -151,6 +151,10 @@ services:
     <<: *disabled-for-mirror
   draft-file-mover:
     <<: *disabled-for-mirror
+  virus-scanner:
+    <<: *disabled-for-mirror
+  file-quarantine:
+    <<: *disabled-for-mirror
   data-monitoring:
     <<: *disabled-for-mirror
   metrics:
