@@ -563,8 +563,8 @@ services:
     environment:
       VIRUS_SCANNER_FILE_TYPES: "http://www.semanticdesktop.org/ontologies/2007/03/22/nfo#FileDataObject,http://mu.semte.ch/vocabularies/ext/submissions/VoorlopigBestand"
       VIRUS_SCANNER_SCAN_UNSCANNED_GRAPHS: "http://mu.semte.ch/graphs/organizations/kanselarij,http://mu.semte.ch/graphs/system/submissions"
-      VIRUS_SCANNER_MAX_FILE_SIZE: "200M"
-      VIRUS_SCANNER_MAX_SCAN_SIZE: "400M"
+      VIRUS_SCANNER_MAX_FILE_SIZE: "500M"
+      VIRUS_SCANNER_MAX_SCAN_SIZE: "1024M"
     volumes:
       - ./data/files:/share:ro
       - virus-scanner-signatures:/var/lib/clamav
@@ -575,6 +575,9 @@ services:
   file-quarantine:
     image: kanselarij/file-quarantine-service:0.1.0
     environment:
+      LOG_INCOMING_DELTA: "false"
+      # Roles that may download the original of a quarantined file: Admin
+      ADMIN_ROLES: "http://themis.vlaanderen.be/id/gebruikersrol/9a969b13-e80b-424f-8a82-a402bcb42bc5"
       # graph=scope pairs: the scope the file-quarantine service uses per graph
       QUARANTINE_SCOPES: >-
         http://mu.semte.ch/graphs/organizations/kanselarij=http://services.semantic.works/file-quarantine-service/kanselarij,
