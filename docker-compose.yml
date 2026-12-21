@@ -240,7 +240,7 @@ services:
     labels:
       - "logging=true"
   case-documents-sync:
-    image: kanselarij/case-documents-sync-service:feature-KAS-5217-add-run-endpoint
+    image: kanselarij/case-documents-sync-service:feature-KAS-5063-case-documents-sync-oslo
     environment:
       ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
