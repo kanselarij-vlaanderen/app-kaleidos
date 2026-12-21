@@ -240,12 +240,11 @@ services:
     labels:
       - "logging=true"
   case-documents-sync:
-    image: kanselarij/case-documents-sync-service:2.0.1
+    image: kanselarij/case-documents-sync-service:feature-KAS-5217-add-run-endpoint
+    environment:
+      ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
     restart: always
-    environment:
-      MAX_BODY_SIZE: "500kb"
-      CRON_PATTERN: "0 0 * * *"
     labels:
       - "logging=true"
   gov-field-sync:
