@@ -248,11 +248,11 @@ services:
     labels:
       - "logging=true"
   gov-field-sync:
-    image: kanselarij/gov-field-sync-service:0.3.1
+    image: kanselarij/gov-field-sync-service:feature-KAS-5217-add-run-endpoint
+    environment:
+      ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
     restart: always
-    environment:
-      CRON_PATTERN: "0 0 * * *"
     labels:
       - "logging=true"
   document-versions:
