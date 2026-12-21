@@ -3,35 +3,128 @@
   "scripts": [
     {
       "documentation": {
-        "command": "data-diff",
-        "description": "A data diff will be taken of the data resulting from a grep on each file. Parameters:\n  config: the config file to use\n",
-        "arguments": ["config"]
+        "command": "data-sync",
+        "description": "Manage data that has to be kept in sync across environments.\n  backup-users               Write the users graph to a file.\n  restore-users              Replace the users graph with the contents of a file. Destructive.\n  update-notification-email  Point every notification address at one address.\n Parameters:\n  mu script project-scripts data-sync backup-users [output-file] [endpoint]\n  mu script project-scripts data-sync restore-users [input-file] [endpoint] [batch-size]\n  mu script project-scripts data-sync update-notification-email <email-address> [endpoint]",
+        "arguments": [
+          "command",
+          "arguments..."
+        ]
       },
       "environment": {
-        "image": "ubuntu",
+        "image": "python:3.12-slim",
         "interactive": false,
-        "script": "virtuoso/data-diff.sh",
+        "script": "data-sync/run.py",
         "join_networks": true
       },
       "mounts": {
-          "app": "/project/"
-        }
+        "app": "/project/"
+      }
     },
     {
       "documentation": {
-        "command": "dump-database",
-        "description": "A virtuoso dump will be created db/dumps.\n Parameters:\n  hostname: default triplestore\n  username: default dba\n  password: default dba",
-        "arguments": ["hostname", "username", "password"]
+        "command": "local-db-copy",
+        "description": "Create a local copy of the database.",
+        "arguments": [
+          "folder-name"
+        ]
       },
       "environment": {
-        "image": "redpencil/virtuoso",
+        "image": "ubuntu:24.04",
         "interactive": false,
-        "script": "virtuoso/dump-database.sh",
+        "script": "local-db-copy/run.sh"
+      },
+      "mounts": {
+        "app": "/project/"
+      }
+    },
+    {
+      "documentation": {
+        "command": "mirror",
+        "description": "Switch a mirror server between live and mirror mode, or report which mode it is in.\n Parameters:\n  mu script project-scripts mirror status\n  mu script project-scripts mirror enable-mirror\n  mu script project-scripts mirror enable-live",
+        "arguments": [
+          "status|enable-mirror|enable-live"
+        ]
+      },
+      "environment": {
+        "image": "ubuntu:24.04",
+        "interactive": false,
+        "script": "mirror/run.sh"
+      },
+      "mounts": {
+        "app": "/project/"
+      }
+    },
+    {
+      "documentation": {
+        "command": "reset-search",
+        "description": "Clear the search index and rebuild it.",
+        "arguments": []
+      },
+      "environment": {
+        "image": "ensignprojects/ubuntu-curl:latest",
+        "interactive": true,
+        "script": "reset-search/run.sh",
         "join_networks": true
       },
       "mounts": {
-          "app": "/project/"
-        }
+        "app": "/project/",
+        "host": "/usr/local/bin/host"
+      },
+      "permissions": {
+        "host": [
+          {
+            "name": "compose-remove-elasticsearch",
+            "comment": "Remove the elasticsearch, search and kibana containers",
+            "command": "^docker compose rm -fs elasticsearch search kibana$"
+          },
+          {
+            "name": "compose-remove-elasticsearch-no-kibana",
+            "comment": "Remove the elasticsearch and search containers when there is no kibana service",
+            "command": "^docker compose rm -fs elasticsearch search$"
+          },
+          {
+            "name": "compose-up",
+            "comment": "Start the stack again",
+            "command": "^docker compose up -d --remove-orphans$"
+          }
+        ]
+      }
+    },
+    {
+      "documentation": {
+        "command": "reset-test",
+        "description": "Replace the data with the test data and restart the stack. Destructive.",
+        "arguments": []
+      },
+      "environment": {
+        "image": "ensignprojects/ubuntu-curl:latest",
+        "interactive": true,
+        "script": "reset-test/run.sh",
+        "join_networks": true
+      },
+      "mounts": {
+        "app": "/project/",
+        "host": "/usr/local/bin/host"
+      },
+      "permissions": {
+        "host": [
+          {
+            "name": "compose-remove-test-services",
+            "comment": "Stop the services that use the database, the files or the search index",
+            "command": "^docker compose rm -fs [a-z0-9][a-z0-9 -]*$"
+          },
+          {
+            "name": "compose-up-services",
+            "comment": "Start the given services",
+            "command": "^docker compose up -d [a-z0-9][a-z0-9 -]*$"
+          },
+          {
+            "name": "compose-up",
+            "comment": "Start the stack again",
+            "command": "^docker compose up -d --remove-orphans$"
+          }
+        ]
+      }
     }
   ]
 }

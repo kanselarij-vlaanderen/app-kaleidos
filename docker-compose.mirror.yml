@@ -79,11 +79,7 @@ services:
     <<: *disabled-for-mirror
   file-bundling:
     <<: *disabled-for-mirror
-  file-bundling-job-creation:
-    <<: *disabled-for-mirror
   docx-conversion:
-    <<: *disabled-for-mirror
-  database-healthcheck:
     <<: *disabled-for-mirror
   case-documents-sync:
     <<: *disabled-for-mirror
@@ -152,4 +148,8 @@ services:
   draft-file:
     <<: *disabled-for-mirror
   draft-file-mover:
+    <<: *disabled-for-mirror
+  data-monitoring:
+    <<: *disabled-for-mirror
+  metrics:
     <<: *disabled-for-mirror

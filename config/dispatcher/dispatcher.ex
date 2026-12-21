@@ -37,6 +37,10 @@ defmodule Dispatcher do
     forward conn, [], "http://resource/health-checks/"
   end
 
+  get "/metrics", %{ layer: :api } do
+    Proxy.forward conn, [], "http://metrics/metrics"
+  end
+
   ### File conversion
 
   post "/files/:id/convert", @json_service do
@@ -79,7 +83,11 @@ defmodule Dispatcher do
 
   ### Mirror sync producer
 
-  match "/sync/*path", %{} do
+  post "/sync/login", %{} do
+    Proxy.forward conn, [], "http://delta-producer/login"
+  end
+
+  get "/sync/*path", %{} do
     Proxy.forward conn, path, "http://delta-producer/"
   end
 
@@ -93,33 +101,12 @@ defmodule Dispatcher do
     Proxy.forward conn, path, "http://search/agendaitems/search/"
   end
 
-  match "/agendaitems/index/*path", @json_service do
-    Proxy.forward conn, path, "http://search/agendaitems/search/"
-  end
-
-  match "/agendaitems/invalidate/*path", @json_service do
-    Proxy.forward conn, path, "http://search/agendaitems/invalidate/"
-  end
-
   match "/decisionmaking-flows/search/*path", @json_service do
     Proxy.forward conn, path, "http://search/decisionmaking-flows/search/"
   end
 
-  match "/decisionmaking-flows/index/*path", @json_service do
-    Proxy.forward conn, path, "http://search/decisionmaking-flows/search/"
-  end
-
-  match "/decisionmaking-flows/invalidate/*path", @json_service do
-    Proxy.forward conn, path, "http://search/decisionmaking-flows/invalidate/"
-  end
-
   match "/pieces/search/*path", @json_service do
     Proxy.forward conn, path, "http://search/pieces/search/"
-  end
-
-
-  match "/search/settings/*path", @json_service do
-    Proxy.forward conn, path, "http://search/settings/"
   end
 
 
@@ -147,21 +134,21 @@ defmodule Dispatcher do
   ### Agenda document download
 
   post "/agendas/:id/agendaitems/pieces/files/archive", @json_service do
-    Proxy.forward conn, [], "http://file-bundling-job-creation/agendas/" <> id <> "/agendaitems/documents/files/archive"
+    Proxy.forward conn, [], "http://file-bundling/agendas/" <> id <> "/agendaitems/documents/files/archive"
   end
 
   ### Document download
 
   post "/agendaitems/:id/pieces/files/archive", @json_service do
-    Proxy.forward conn, [], "http://file-bundling-job-creation/agendaitems/" <> id <> "/documents/files/archive"
+    Proxy.forward conn, [], "http://file-bundling/agendaitems/" <> id <> "/documents/files/archive"
   end
 
   post "/cases/:id/pieces/files/archive", @json_service do
-    Proxy.forward conn, [], "http://file-bundling-job-creation/cases/" <> id <> "/documents/files/archive"
+    Proxy.forward conn, [], "http://file-bundling/cases/" <> id <> "/documents/files/archive"
   end
 
   post "/subcases/:id/pieces/files/archive", @json_service do
-    Proxy.forward conn, [], "http://file-bundling-job-creation/subcases/" <> id <> "/documents/files/archive"
+    Proxy.forward conn, [], "http://file-bundling/subcases/" <> id <> "/documents/files/archive"
   end
 
   ### Agenda approval and meeting management
@@ -226,14 +213,6 @@ defmodule Dispatcher do
 
   ### Themis export
 
-  post "/meetings/:meeting_id/themis-export" do
-    Proxy.forward conn, [], "http://themis-export/meetings/" <> meeting_id <> "/publication-activities"
-  end
-
-  get "/public-export-jobs/*path" do
-    Proxy.forward conn, path, "http://themis-export/public-export-jobs/"
-  end
-
   get "/publications/*path" do
     Proxy.forward conn, path, "http://publication-producer/files/"
   end
@@ -256,10 +235,6 @@ defmodule Dispatcher do
 
   get "/publication-flows/shortlist/*path", @json_service do
     Proxy.forward conn, path, "http://shortlist/publication-flows/"
-  end
-
-  get "/sign-flows/shortlist/*path", @json_service do
-    Proxy.forward conn, path, "http://shortlist/sign-flows/"
   end
 
   ### Authentication
@@ -444,7 +419,7 @@ defmodule Dispatcher do
   end
 
   match "/alert-types/*path", @json_service do
-    Proxy.forward conn, path, "http://cache/alert-types"
+    Proxy.forward conn, path, "http://cache/alert-types/"
   end
 
   match "/shortcuts/*path", @json_service do
@@ -467,7 +442,7 @@ defmodule Dispatcher do
     Proxy.forward conn, path, "http://cache/file-bundling-jobs/"
   end
 
-  post "/restart-unfinished-tasks", @json_service do
+  post "/file-bundling/restart-unfinished-tasks", @json_service do
     Proxy.forward conn, [], "http://file-bundling/restart-unfinished-tasks"
   end
 
@@ -489,6 +464,10 @@ defmodule Dispatcher do
 
   get "/jobs/*path", @json_service do
     Proxy.forward conn, path, "http://cache/jobs/"
+  end
+
+  get "/distributor-jobs/*path", @json_service do
+    Proxy.forward conn, path, "http://cache/distributor-jobs/"
   end
 
   # PUBLICATION-FLOW
@@ -621,10 +600,6 @@ defmodule Dispatcher do
     Proxy.forward conn, path, "http://cache/emails/"
   end
 
-  get "/recovery-status/*_path", @json_service do
-    Proxy.forward conn, [], "http://database:8890/recovery-status/"
-  end
-
   match "/email-notification-settings/*path", @json_service do
     Proxy.forward conn, path, "http://cache/email-notification-settings/"
   end
@@ -713,6 +688,11 @@ defmodule Dispatcher do
   ### PDF Signature Remover
   post "/pdf-signature-remover/pieces/:piece_id/strip", @json_service do
     Proxy.forward conn, [], "http://pdf-signature-remover/pieces/" <> piece_id <> "/strip"
+  end
+
+  ### Data Monitoring
+  get "/data-monitoring/*path", @json_service do
+    Proxy.forward conn, path, "http://data-monitoring/"
   end
 
   ## Fallback
