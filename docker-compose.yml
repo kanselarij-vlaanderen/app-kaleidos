@@ -240,7 +240,7 @@ services:
     labels:
       - "logging=true"
   case-documents-sync:
-    image: kanselarij/case-documents-sync-service:feature-KAS-5063-case-documents-sync-oslo
+    image: kanselarij/case-documents-sync-service:2.1.0
     environment:
       ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
@@ -248,7 +248,7 @@ services:
     labels:
       - "logging=true"
   gov-field-sync:
-    image: kanselarij/gov-field-sync-service:feature-KAS-5217-add-run-endpoint
+    image: kanselarij/gov-field-sync-service:0.4.0
     environment:
       ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
@@ -411,7 +411,7 @@ services:
     labels:
       - "logging=true"
   signflow-status-sync:
-    image: kanselarij/signflow-status-sync-service:feature-KAS-5217-add-run-endpoint
+    image: kanselarij/signflow-status-sync-service:0.1.0
     environment:
       ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
