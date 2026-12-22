@@ -240,15 +240,17 @@ services:
     labels:
       - "logging=true"
   case-documents-sync:
-    image: kanselarij/case-documents-sync-service:2.0.1
+    image: kanselarij/case-documents-sync-service:2.1.0
+    environment:
+      ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
     restart: always
-    environment:
-      MAX_BODY_SIZE: "500kb"
     labels:
       - "logging=true"
   gov-field-sync:
-    image: kanselarij/gov-field-sync-service:0.3.1
+    image: kanselarij/gov-field-sync-service:0.4.0
+    environment:
+      ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
     restart: always
     labels:
@@ -409,7 +411,9 @@ services:
     labels:
       - "logging=true"
   signflow-status-sync:
-    image: kanselarij/signflow-status-sync-service:0.0.5
+    image: kanselarij/signflow-status-sync-service:0.1.0
+    environment:
+      ALLOW_MU_AUTH_SUDO: "true"
     logging: *default-logging
     restart: always
     labels:
